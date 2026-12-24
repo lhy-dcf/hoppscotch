@@ -11,6 +11,7 @@ import {
   generateDigestAuthHeader,
 } from "../digest"
 import { getFinalBodyFromRequest } from "~/helpers/utils/EffectiveURL"
+import { getURLWithParams } from "./url"
 
 export async function generateDigestAuthHeaders(
   auth: HoppRESTAuth,
@@ -20,13 +21,11 @@ export async function generateDigestAuthHeaders(
 ): Promise<HoppRESTHeader[]> {
   if (auth.authType !== "digest") return []
 
-  const { method, endpoint } = request
+  const { method } = request
+  const requestURL = getURLWithParams(request, envVars)
 
   // Step 1: Fetch the initial auth info (nonce, realm, etc.)
-  const authInfo = await fetchInitialDigestAuthInfo(
-    parseTemplateString(endpoint, envVars),
-    method
-  )
+  const authInfo = await fetchInitialDigestAuthInfo(requestURL, method)
 
   // Get the body content for digest calculation
   const reqBody = getFinalBodyFromRequest(request, envVars, showKeyIfSecret)
@@ -41,7 +40,7 @@ export async function generateDigestAuthHeaders(
     nonce: auth.nonce
       ? parseTemplateString(auth.nonce, envVars)
       : authInfo.nonce,
-    endpoint: parseTemplateString(endpoint, envVars),
+    endpoint: requestURL,
     method,
     algorithm: auth.algorithm ?? authInfo.algorithm,
     qop: auth.qop ? parseTemplateString(auth.qop, envVars) : authInfo.qop,

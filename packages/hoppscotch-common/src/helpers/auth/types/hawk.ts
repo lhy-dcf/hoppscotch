@@ -7,6 +7,7 @@ import {
   HoppRESTHeader,
 } from "@hoppscotch/data"
 import { getFinalBodyFromRequest } from "~/helpers/utils/EffectiveURL"
+import { getURLWithParams } from "./url"
 
 export async function generateHawkAuthHeaders(
   auth: HoppRESTAuth,
@@ -22,7 +23,7 @@ export async function generateHawkAuthHeaders(
   const payload = getFinalBodyFromRequest(request, envVars, showKeyIfSecret)
 
   const hawkHeader = await calculateHawkHeader({
-    url: parseTemplateString(endpoint, envVars),
+    url: getURLWithParams(request, envVars),
     method: method,
     id: parseTemplateString(auth.authId, envVars),
     key: parseTemplateString(auth.authKey, envVars),
